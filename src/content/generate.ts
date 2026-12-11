@@ -35,11 +35,16 @@ const uniq = <T>(a: T[]) => [...new Set(a)];
 
 /** Ids des mots dont la forme anglaise apparaît dans le texte. */
 export function wordIdsIn(text: string, lexicon: Word[]): string[] {
-  const t = ` ${text.toLowerCase().replace(/[.,!?;:]/g, " ").replace(/\s+/g, " ")} `;
+  const clean = (s: string) => s.replace(/[.,!?;:]/g, " ").replace(/\s+/g, " ").trim();
+  const raw = ` ${clean(text)} `;
+  const low = raw.toLowerCase();
   return lexicon
     .filter((w) => {
-      const en = w.en.toLowerCase().replace(/[.,!?;:]/g, " ").replace(/\s+/g, " ").trim();
-      return en && t.includes(` ${en} `);
+      const en = clean(w.en);
+      if (!en) return false;
+      // Sigles (AM, PM, TV…) : comparaison sensible à la casse.
+      const acronym = /[A-Z]/.test(en) && en === en.toUpperCase();
+      return acronym ? raw.includes(` ${en} `) : low.includes(` ${en.toLowerCase()} `);
     })
     .map((w) => w.id);
 }

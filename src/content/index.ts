@@ -3,15 +3,23 @@ import type { Lesson, Unit, Word } from "../types";
 import { buildLesson, mixedExercises, seeded } from "./generate";
 import type { LessonSource, UnitSource } from "./source";
 import unit01 from "./unit01";
+import unit02 from "./unit02";
+import unit03 from "./unit03";
 
-export const UNIT_SOURCES: UnitSource[] = [unit01];
+export const UNIT_SOURCES: UnitSource[] = [unit01, unit02, unit03];
 
 function buildUnits(sources: UnitSource[]): Unit[] {
   const prevWords: Word[] = [];
   const prevSentences: LessonSource["sentences"] = [];
   const units: Unit[] = [];
+  let stageSources: LessonSource[] = [];
+  let stage = 0;
 
   for (const u of sources) {
+    if (u.stage !== stage) {
+      stage = u.stage;
+      stageSources = [];
+    }
     const base = (u.number - 1) * 10;
     const lessons: Lesson[] = [];
     const done: LessonSource[] = [];
@@ -23,10 +31,15 @@ function buildUnits(sources: UnitSource[]): Unit[] {
       }
       lessons.push(buildLesson(src, u.number, { prevWords: [...prevWords], prevSentences: [...prevSentences] }));
       done.push(src);
+      stageSources.push(src);
       prevWords.push(...src.words);
       prevSentences.push(...src.sentences);
     }
-    lessons.push(makeTest(u, base + 10, done, prevWords));
+    lessons.push(
+      STAGE_END_UNITS.includes(u.number)
+        ? makeStageTest(u, base + 10, stageSources, prevWords)
+        : makeTest(u, base + 10, done, prevWords),
+    );
     lessons.sort((a, b) => a.day - b.day);
     units.push({ number: u.number, stage: u.stage, title: u.title, themeFr: u.themeFr, color: u.color, emoji: u.emoji, lessons });
   }
@@ -34,7 +47,6 @@ function buildUnits(sources: UnitSource[]): Unit[] {
 }
 
 function makeReview(u: UnitSource, day: number, srcs: LessonSource[], allWords: Word[]): Lesson {
-  const words = srcs.flatMap((s) => s.words);
   return {
     id: `d${day}`,
     day,
@@ -44,7 +56,6 @@ function makeReview(u: UnitSource, day: number, srcs: LessonSource[], allWords: 
     newWords: [],
     exercises: mixedExercises(srcs, [...allWords], 20, seeded(day * 31), { dictation: u.stage > 1 }),
     sentences: srcs.flatMap((s) => s.sentences.map((x) => ({ en: x.en.replace(/\[|\]/g, ""), fr: x.fr }))),
-    ...(words.length ? {} : {}),
   };
 }
 
@@ -57,6 +68,23 @@ function makeTest(u: UnitSource, day: number, srcs: LessonSource[], allWords: Wo
     title: `Test de l'unité ${u.number}`,
     newWords: [],
     exercises: mixedExercises(srcs, [...allWords], 20, seeded(day * 53), { dictation: u.stage > 1 }),
+    sentences: [],
+  };
+}
+
+/** Le jour 10 de ces unités est le test de fin d'étape (jours 90, 180, 360). */
+const STAGE_END_UNITS = [9, 18, 36];
+const STAGE_LABEL = { 1: "A1", 2: "A2", 3: "B1" } as const;
+
+function makeStageTest(u: UnitSource, day: number, srcs: LessonSource[], allWords: Word[]): Lesson {
+  return {
+    id: `d${day}`,
+    day,
+    unit: u.number,
+    kind: "stage_test",
+    title: `Test de fin d'étape ${STAGE_LABEL[u.stage]}`,
+    newWords: [],
+    exercises: mixedExercises(srcs, [...allWords], 30, seeded(day * 97), { dictation: u.stage > 1 }),
     sentences: [],
   };
 }

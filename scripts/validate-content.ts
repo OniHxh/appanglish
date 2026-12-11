@@ -99,12 +99,16 @@ for (const l of LESSONS) {
 }
 const wordIds = new Set<string>();
 const introduced = new Set<string>();
+const wordEn = new Map<string, string>();
 for (const l of LESSONS) {
   const where = `jour ${l.day} (${l.title})`;
   for (const w of l.newWords) {
     if (wordIds.has(w.id)) err(where, `id de mot en double : ${w.id}`);
     wordIds.add(w.id);
     introduced.add(w.id);
+    const key = w.en === w.en.toUpperCase() && /[A-Z]/.test(w.en) ? w.en : canonical(w.en);
+    if (wordEn.has(key)) err(where, `mot « ${w.en} » déjà introduit (${wordEn.get(key)})`);
+    else wordEn.set(key, `jour ${l.day}`);
     for (const re of [...UK_SPELLING, ...UK_VOCAB]) if (re.test(w.en)) err(where, `mot britannique « ${w.en} »`);
   }
   if (!l.exercises.length) err(where, "aucun exercice");
