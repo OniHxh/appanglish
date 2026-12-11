@@ -10,7 +10,7 @@ Web app installable (PWA) pour apprendre l'**anglais américain** de zéro jusqu
 | 2. Moteur de leçon (10 types d'exercices), cœurs, écran de fin, **unité 1 complète** | ✅ |
 | 3. Gamification : XP, niveaux, série, gels, gemmes, boutique, badges, mascotte SVG | ✅ |
 | 4. Répétition espacée (Leitner), entraînement, « Mes mots » | ✅ |
-| 5. Contenu A1 : unités 2 à 9, test de fin d'étape (jour 90) | ⏳ à faire |
+| 5. Contenu A1 : unités 2 à 9, test de fin d'étape (jour 90) — 865 mots | ✅ |
 | 6. Finitions : onboarding, mode sombre, journal hors appli ✅ · tests sur iPhone réel ⏳ | 🟡 |
 | 7. Contenu A2 (unités 10–18) | ⏳ |
 | 8. Contenu B1 (unités 19–36) | ⏳ |
@@ -49,10 +49,12 @@ npm run preview      # sert dist/ pour tester le mode hors ligne
 ```
 src/
   content/        contenu pédagogique
-    unit01.ts       unité 1 écrite à la main (format « source »)
+    unit01.ts       unité 1 écrite à la main (format « source » détaillé)
+    unit02…09.ts    unités 2 à 9 au format compact `L(...)`
     source.ts       format source : mots, grammaire, phrases avec [trous], dialogue, phrases à prononcer
     generate.ts     génère les exercices (QCM, ordre des mots, écoute, trous, paires…) de façon déterministe
-    index.ts        assemble les unités : leçons (jours 1–4, 6–9), révision (jour 5), test (jour 10)
+    index.ts        assemble les unités : leçons (jours 1–4, 6–9), révision (jour 5), test (jour 10) ;
+                    test de fin d'étape aux jours 90, 180 et 360
     plan.ts         titres et couleurs des 36 unités
   lib/            logique pure, testée
     answer.ts       normalisation, contractions, dictée, similarité de prononciation
@@ -72,9 +74,9 @@ tests/
 
 ### Ajouter une unité
 
-1. Copier `src/content/unit01.ts` en `unitNN.ts` (8 leçons, jours `(N-1)*10 + 1…4` et `+6…9`).
+1. Copier `src/content/unit09.ts` en `unitNN.ts` (8 leçons `L(...)`, jours `(N-1)*10 + 1…4` et `+6…9`).
 2. L'ajouter à `UNIT_SOURCES` dans `src/content/index.ts`.
-3. `npm run validate-content` : vérifie jours sans trou, ids uniques, réponses présentes dans les choix, mots introduits avant usage, orthographe et vocabulaire britanniques.
+3. `npm run validate-content` : vérifie jours sans trou, ids uniques, réponses présentes dans les choix, mots introduits avant usage, aucun mot anglais réintroduit deux fois, orthographe et vocabulaire britanniques.
 
 ## Choix faits (§16) — à valider
 
