@@ -5,8 +5,10 @@ import type { LessonSource, UnitSource } from "./source";
 import unit01 from "./unit01";
 import unit02 from "./unit02";
 import unit03 from "./unit03";
+import unit04 from "./unit04";
+import unit05 from "./unit05";
 
-export const UNIT_SOURCES: UnitSource[] = [unit01, unit02, unit03];
+export const UNIT_SOURCES: UnitSource[] = [unit01, unit02, unit03, unit04, unit05];
 
 function buildUnits(sources: UnitSource[]): Unit[] {
   const prevWords: Word[] = [];
